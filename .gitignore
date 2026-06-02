@@ -2,7 +2,7 @@
 # (empty placeholder is tracked so clone works; setup.sh overwrites it)
 # Ignore any stray copies outside of mosquitto/config/
 /mosquitto_passwd
-
+######
 # Python cache
 __pycache__/
 *.pyc
