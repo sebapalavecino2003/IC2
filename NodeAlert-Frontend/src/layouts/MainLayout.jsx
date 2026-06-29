@@ -26,6 +26,7 @@ const DRAWER_WIDTH = 240
 
 const NAV_ITEMS = [
   { label: 'Dashboard', icon: <DashboardIcon />, path: '/' },
+  { label: 'Nuevo Dispositivo', icon: <DevicesIcon />, path: '/device/new' },
 ]
 
 export default function MainLayout() {

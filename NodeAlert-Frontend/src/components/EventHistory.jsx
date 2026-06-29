@@ -44,9 +44,9 @@ export default function EventHistory({ deviceId }) {
       ordering: `${order === 'desc' ? '-' : ''}timestamp`,
     }
     if (deviceId) params.device_id = deviceId
-    const { data } = await getEvents(params)
+    const data = await getEvents(params)
     setEvents(Array.isArray(data) ? data : data.results || [])
-    setTotal(data.count || (Array.isArray(data) ? data.length : 0))
+    setTotal(data?.count || (Array.isArray(data) ? data.length : 0))
   }
 
   useEffect(() => { fetchEvents() }, [page, rowsPerPage, order, deviceId])

@@ -16,17 +16,11 @@ import {
   Box, Grid, Typography, TextField, InputAdornment, Chip, Stack,
 } from '@mui/material'
 import SensorsIcon from '@mui/icons-material/Sensors'
-import WarningAmberIcon from '@mui/icons-material/WarningAmber'
-import ErrorIcon from '@mui/icons-material/Error'
-import DeviceThermostatIcon from '@mui/icons-material/DeviceThermostat'
-import WaterDropIcon from '@mui/icons-material/WaterDrop'
 import SearchIcon from '@mui/icons-material/Search'
 import usePolling from '../hooks/usePolling'
 import { getDevices, getReadings, getEvents } from '../services/api'
-import { deviceStatus, statusColor, groupLatestReadings, readingsForChart } from '../utils/formatters'
+import { deviceStatus, statusColor, groupLatestReadings } from '../utils/formatters'
 import DeviceCard from '../components/DeviceCard'
-import ActiveAlerts from '../components/ActiveAlerts'
-import SensorChart from '../components/SensorChart'
 
 /**
  * Widget de estadística rectangular.
@@ -72,9 +66,9 @@ export default function DashboardPage() {
           getReadings({ ordering: '-timestamp' }),
           getEvents({ resolved: false, ordering: '-timestamp' }),
         ])
-        setDevices(Array.isArray(devRes.data) ? devRes.data : devRes.data?.results || [])
-        setReadings(Array.isArray(readRes.data) ? readRes.data : readRes.data?.results || [])
-        setEvents(Array.isArray(evRes.data) ? evRes.data : evRes.data?.results || [])
+        setDevices(Array.isArray(devRes) ? devRes : devRes?.results || [])
+        setReadings(Array.isArray(readRes) ? readRes : readRes?.results || [])
+        setEvents(Array.isArray(evRes) ? evRes : evRes?.results || [])
       } catch {
         // Fallo silencioso: el polling reintentará en el próximo ciclo.
       }
@@ -89,18 +83,6 @@ export default function DashboardPage() {
   }))
 
   const onlineCount = devicesWithStatus.filter((d) => d._status === 'online').length
-  const activeAlertsCount = events.filter((e) => !e.resolved).length
-  const criticalCount = events.filter((e) => e.severity === 'critical' && !e.resolved).length
-
-  // Promedios de temperatura y humedad desde las últimas lecturas.
-  const tempReadings = readings.filter((r) => r.sensor_type === 'temperature')
-  const humReadings = readings.filter((r) => r.sensor_type === 'humidity')
-  const avgTemp = tempReadings.length
-    ? (tempReadings.reduce((s, r) => s + r.value, 0) / tempReadings.length).toFixed(1)
-    : '—'
-  const avgHum = humReadings.length
-    ? (humReadings.reduce((s, r) => s + r.value, 0) / humReadings.length).toFixed(1)
-    : '—'
 
   // Filtrar dispositivos por búsqueda textual y estado.
   const filteredDevices = devicesWithStatus.filter((d) => {
@@ -129,30 +111,7 @@ export default function DashboardPage() {
           value={`${onlineCount}/${devices.length}`}
           color="#00e676"
         />
-        <StatWidget
-          icon={<WarningAmberIcon sx={{ fontSize: 32 }} />}
-          label="Alertas Activas"
-          value={activeAlertsCount}
-          color="#ffd600"
-        />
-        <StatWidget
-          icon={<ErrorIcon sx={{ fontSize: 32 }} />}
-          label="Eventos Críticos"
-          value={criticalCount}
-          color="#ff1744"
-        />
-        <StatWidget
-          icon={<DeviceThermostatIcon sx={{ fontSize: 32 }} />}
-          label="Temp. Promedio"
-          value={avgTemp !== '—' ? `${avgTemp}°C` : avgTemp}
-          color="#2979ff"
-        />
-        <StatWidget
-          icon={<WaterDropIcon sx={{ fontSize: 32 }} />}
-          label="Hum. Promedio"
-          value={avgHum !== '—' ? `${avgHum}%` : avgHum}
-          color="#00e5ff"
-        />
+
       </Stack>
 
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 1 }}>
@@ -191,7 +150,7 @@ export default function DashboardPage() {
       <Grid container spacing={2} sx={{ mb: 3 }}>
         {filteredDevices.map((device) => (
           <Grid item xs={12} sm={6} md={4} lg={3} key={device.id || device.device_id}>
-            <DeviceCard device={device} readings={latestReadings} events={events} />
+            <DeviceCard device={device} readings={latestReadings} events={events} onDelete={() => setDevices((prev) => prev.filter((d) => d.id !== device.id && d.device_id !== device.device_id))} />
           </Grid>
         ))}
         {!filteredDevices.length && (
@@ -203,38 +162,6 @@ export default function DashboardPage() {
         )}
       </Grid>
 
-      <Grid container spacing={2}>
-        <Grid item xs={12} md={8}>
-          <SensorChart
-            title="Temperatura"
-            dataKey="temperature"
-            color="#ff6f00"
-            data={readingsForChart(readings, 'temperature').slice(0, 100)}
-            unit="°C"
-          />
-        </Grid>
-        <Grid item xs={12} md={4}>
-          <ActiveAlerts />
-        </Grid>
-        <Grid item xs={12} md={6}>
-          <SensorChart
-            title="Humedad"
-            dataKey="humidity"
-            color="#00e5ff"
-            data={readingsForChart(readings, 'humidity').slice(0, 100)}
-            unit="%"
-          />
-        </Grid>
-        <Grid item xs={12} md={6}>
-          <SensorChart
-            title="Gas (ppm)"
-            dataKey="gas_ppm"
-            color="#ff1744"
-            data={readingsForChart(readings, 'gas_ppm').slice(0, 100)}
-            unit="ppm"
-          />
-        </Grid>
-      </Grid>
     </Box>
   )
 }

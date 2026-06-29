@@ -112,7 +112,7 @@ class CommandSerializer(serializers.Serializer):
     """
     command = serializers.ChoiceField(choices=[
         'buzzer_on', 'buzzer_off', 'return_to_auto',
-        'acknowledge_alarm', 'update_thresholds',
+        'acknowledge_alarm', 'update_thresholds', 'reboot',
     ])
     params = serializers.JSONField(required=False, default=None)
 

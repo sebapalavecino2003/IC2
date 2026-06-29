@@ -54,7 +54,7 @@ export default function ActiveAlerts({ deviceId }) {
     try {
       const params = { resolved: false, ordering: '-timestamp' }
       if (deviceId) params.device_id = deviceId
-      const { data } = await getEvents(params)
+      const data = await getEvents(params)
       setAlerts(Array.isArray(data) ? data : data.results || [])
     } catch {
       // Fallo silencioso: el intervalo reintentará.

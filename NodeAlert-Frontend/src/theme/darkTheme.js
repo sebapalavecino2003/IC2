@@ -40,6 +40,9 @@ const darkTheme = createTheme({
     info: {
       main: '#2979ff',
     },
+    default: {
+      main: '#64748b',
+    },
     background: {
       default: '#0a0f1a',
       paper: '#111827',

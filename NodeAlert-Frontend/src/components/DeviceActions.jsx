@@ -23,7 +23,7 @@ import { sendCommand } from '../services/api'
 const COMMANDS = [
   { label: 'Reboot', icon: <RestartAltIcon />, command: 'reboot', color: 'warning' },
   { label: 'Buzzer ON', icon: <VolumeUpIcon />, command: 'buzzer_on', color: 'error' },
-  { label: 'Buzzer OFF', icon: <VolumeOffIcon />, command: 'buzzer_off', color: 'default' },
+  { label: 'Buzzer OFF', icon: <VolumeOffIcon />, command: 'buzzer_off', color: 'inherit' },
   { label: 'Auto', icon: <PlayArrowIcon />, command: 'return_to_auto', color: 'success' },
 ]
 

@@ -17,6 +17,7 @@ import MainLayout from './layouts/MainLayout'
 import LoginPage from './pages/LoginPage'
 import DashboardPage from './pages/DashboardPage'
 import DeviceDetailPage from './pages/DeviceDetailPage'
+import DeviceFormPage from './pages/DeviceFormPage'
 
 export default function App() {
   return (
@@ -32,6 +33,8 @@ export default function App() {
           }
         >
           <Route index element={<DashboardPage />} />
+          <Route path="device/new" element={<DeviceFormPage />} />
+          <Route path="device/:id/edit" element={<DeviceFormPage />} />
           <Route path="device/:id" element={<DeviceDetailPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

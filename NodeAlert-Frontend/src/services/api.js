@@ -83,6 +83,21 @@ export async function updateEvent(id, payload) {
   return data
 }
 
+export async function createDevice(payload) {
+  const { data } = await api.post('/devices/', payload)
+  return data
+}
+
+export async function updateDevice(id, payload) {
+  const { data } = await api.patch(`/devices/${id}/`, payload)
+  return data
+}
+
+export async function deleteDevice(id) {
+  const { data } = await api.delete(`/devices/${id}/`)
+  return data
+}
+
 export async function sendCommand(deviceId, command, params) {
   const { data } = await api.post(`/devices/${deviceId}/command/`, {
     command,

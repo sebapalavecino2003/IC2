@@ -72,7 +72,7 @@ class DeviceViewSet(viewsets.ModelViewSet):
     ordering_fields = ['created_at', 'name', 'device_id']
 
     @action(detail=True, methods=['post'])
-    def command(self, request, pk=None):
+    def command(self, request, **kwargs):
         """
         Publica un comando MQTT hacia un dispositivo específico.
 

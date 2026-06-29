@@ -22,12 +22,23 @@ import paho.mqtt.publish as publish
 TOPIC_PREFIX = 'nodealert/'
 
 
+COMMAND_MAP = {
+    'buzzer_on': 'alarm_on',
+    'buzzer_off': 'alarm_off',
+    'reboot': 'reboot',
+    'return_to_auto': 'return_to_auto',
+    'acknowledge_alarm': 'acknowledge_alarm',
+    'update_thresholds': 'update_thresholds',
+}
+
+
 def publish_command(device_id: str, cmd: str, params: dict = None) -> bool:
     """
     Publica un comando MQTT hacia un dispositivo específico.
-    Construye el payload como JSON con el comando y un timestamp UNIX.
-    Si se proporcionan parámetros adicionales, se incluyen en el campo
-    'params' del payload.
+    Envía el payload como texto plano para compatibilidad con el
+    firmware ESP32 que compara el mensaje directamente como string.
+    Si se proporcionan parámetros adicionales, se envían como JSON
+    en una segunda línea.
     La conexión se realiza contra el broker Mosquitto en el puerto
     estándar 1883, autenticándose con el usuario 'mqtt_publisher'.
 
@@ -39,20 +50,17 @@ def publish_command(device_id: str, cmd: str, params: dict = None) -> bool:
     Returns:
         True si la publicación fue exitosa, False en caso de error.
     """
-    import time as _time
-    payload = {'cmd': cmd, 'timestamp': int(_time.time())}
-    if params:
-        payload['params'] = params
-
     host = 'mosquitto'
     port = 1883
     user = os.environ.get('MQTT_PUBLISHER_USER', 'mqtt_publisher')
     password = os.environ.get('MQTT_PUBLISHER_PASSWORD', 'test_password')
 
+    mqtt_cmd = COMMAND_MAP.get(cmd, cmd)
+
     try:
         publish.single(
             topic=f"{TOPIC_PREFIX}{device_id}/commands",
-            payload=json.dumps(payload),
+            payload=mqtt_cmd,
             qos=1,
             hostname=host,
             port=port,

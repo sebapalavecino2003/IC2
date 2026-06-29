@@ -122,27 +122,31 @@ class Command(BaseCommand):
     def _validate_device(self, device_id, mac_address=None):
         """
         Valida que el dispositivo exista y esté activo en la base de datos.
-
-        Si el payload incluye una dirección MAC y el dispositivo tiene
-        una registrada, verifica que coincidan. Esto previene que un
-        nodo con la configuración incorrecta publique datos bajo un
-        device_id que no le corresponde.
+        Si no existe, lo crea automáticamente con la MAC provista.
 
         Returns:
-            La instancia de Device si es válida, None en caso contrario.
+            La instancia de Device, None si la MAC no coincide.
         """
-        try:
-            device = Device.objects.get(device_id=device_id, is_active=True)
-            if mac_address and device.mac_address:
-                if device.mac_address.lower() != mac_address.lower():
-                    self.stderr.write(
-                        f'MAC mismatch for {device_id}: payload={mac_address} '
-                        f'expected={device.mac_address}')
-                    return None
-            return device
-        except Device.DoesNotExist:
-            self.stderr.write(f'Unknown or inactive device: {device_id}')
+        device, created = Device.objects.get_or_create(
+            device_id=device_id,
+            defaults={
+                'name': device_id,
+                'mac_address': mac_address or '',
+                'is_active': True,
+            },
+        )
+        if created:
+            self.stdout.write(f'Auto-registrado nuevo dispositivo: {device_id}')
+        if not device.is_active:
+            self.stderr.write(f'Inactive device: {device_id}')
             return None
+        if mac_address and device.mac_address:
+            if device.mac_address.lower() != mac_address.lower():
+                self.stderr.write(
+                    f'MAC mismatch for {device_id}: payload={mac_address} '
+                    f'expected={device.mac_address}')
+                return None
+        return device
 
     def _handle_telemetry(self, topic, payload):
         """
@@ -162,18 +166,11 @@ class Command(BaseCommand):
         if device is None:
             return
 
-        # Procesar el timestamp: si el payload incluye uno, se usa;
-        # si no, se asigna la hora actual del servidor. Esto permite
-        # que dispositivos sin RTC confiable usen la hora del servidor.
-        raw_ts = payload.get('timestamp')
+        # Timestamp del servidor: ignoramos el que envía el dispositivo
+        # porque el ESP32 no tiene NTP y manda siempre la misma fecha
+        # fija. Usamos timezone.now() para que los charts tengan una
+        # línea de tiempo real y el filtro por rango horario funcione.
         timestamp = timezone.now()
-        if raw_ts is not None:
-            try:
-                parsed = parse_datetime(str(raw_ts))
-                if parsed is not None:
-                    timestamp = parsed
-            except (ValueError, TypeError):
-                pass
 
         # Mapeo de claves del JSON entrante a columnas del modelo Reading.
         # Formato: (json_key, (sensor_type_db, campo_valor, unidad))
@@ -252,15 +249,7 @@ class Command(BaseCommand):
         if device is None:
             return
 
-        raw_ts = payload.get('timestamp')
         timestamp = timezone.now()
-        if raw_ts is not None:
-            try:
-                parsed = parse_datetime(str(raw_ts))
-                if parsed is not None:
-                    timestamp = parsed
-            except (ValueError, TypeError):
-                pass
 
         Event.objects.create(
             device=device,

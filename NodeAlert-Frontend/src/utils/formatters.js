@@ -145,6 +145,26 @@ export function groupLatestReadings(readings) {
   })
 }
 
+const THRESHOLDS = {
+  temperature: { warning: 40, danger: 50 },
+  gas:         { warning: 1000, danger: 2000 },
+  flame:       { warning: 2000, danger: 500, inverted: true },
+}
+
+export function sensorThresholdStatus(sensorType, value) {
+  if (value == null) return null
+  const t = THRESHOLDS[sensorType]
+  if (!t) return null
+  if (t.inverted) {
+    if (value >= t.warning) return { label: 'Óptima', color: '#00e676' }
+    if (value >= t.danger)  return { label: 'Advertencia', color: '#ffd600' }
+    return { label: 'Peligro', color: '#ff1744' }
+  }
+  if (value < t.warning) return { label: 'Óptima', color: '#00e676' }
+  if (value < t.danger)  return { label: 'Advertencia', color: '#ffd600' }
+  return { label: 'Peligro', color: '#ff1744' }
+}
+
 /**
  * Filtra lecturas por tipo de sensor y las mapea a { timestamp, value }.
  * Necesario para los gráficos Recharts que requieren una serie temporal
